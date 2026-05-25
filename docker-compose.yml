@@ -1,0 +1,31 @@
+services:
+  tramfast:
+    build: .
+    container_name: tramfast-app
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    volumes:
+      - tramfast-data:/app/data
+    environment:
+      - DATABASE_URL=file:/app/data/dev.db
+      - NODE_ENV=production
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: tramfast-caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - tramfast
+
+volumes:
+  tramfast-data:
+  caddy-data:
+  caddy-config:

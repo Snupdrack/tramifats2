@@ -1,0 +1,10 @@
+{$DOMAIN:localhost} {
+    encode gzip
+
+    reverse_proxy tramfast:3000 {
+        header_up Host {host}
+        header_up X-Forwarded-For {remote_host}
+        header_up X-Forwarded-Proto {scheme}
+        header_up X-Real-IP {remote_host}
+    }
+}

@@ -1,0 +1,125 @@
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      String   @default("customer")
+  balance   Float    @default(0)
+  phone     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  orders       Order[]
+  transactions Transaction[]
+  payments     Payment[]
+  notifications Notification[]
+}
+
+model Category {
+  id       String   @id @default(cuid())
+  name     String
+  slug     String   @unique
+  icon     String   @default("📄")
+  order    Int      @default(0)
+  active   Boolean  @default(true)
+  services Service[]
+}
+
+model Service {
+  id           String     @id @default(cuid())
+  name         String
+  slug         String     @unique
+  description  String     @default("")
+  price        Float
+  deliveryTime String     @default("10-45 MIN")
+  categorySlug String
+  category     Category   @relation(fields: [categorySlug], references: [slug])
+  active       Boolean    @default(true)
+  requiresData String     @default("[]")
+  apiConfigId  String?
+  apiEndpoint  String?
+  apiConfig    ApiConfig? @relation(fields: [apiConfigId], references: [id])
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  orders       Order[]
+}
+
+model ApiConfig {
+  id        String    @id @default(cuid())
+  name      String
+  baseUrl   String
+  apiKey    String?
+  headers   String    @default("{}")
+  enabled   Boolean   @default(true)
+  services  Service[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model Order {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id])
+  serviceId  String
+  service    Service  @relation(fields: [serviceId], references: [id])
+  status     String   @default("pending")
+  inputData  String   @default("{}")
+  resultData String?
+  totalPrice Float
+  externalId String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model Transaction {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  type        String
+  amount      Float
+  description String
+  reference   String?
+  status      String   @default("completed")
+  createdAt   DateTime @default(now())
+}
+
+model Payment {
+  id         String    @id @default(cuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id])
+  amount     Float
+  method     String    @default("transfer")
+  reference  String?
+  status     String    @default("pending")
+  evidence   String?
+  verifiedAt DateTime?
+  verifiedBy String?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+}
+
+model SiteConfig {
+  id    String @id @default(cuid())
+  key   String @unique
+  value String
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id])
+  title     String
+  message   String
+  type      String   @default("info")
+  read      Boolean  @default(false)
+  createdBy String?
+  createdAt DateTime @default(now())
+}
